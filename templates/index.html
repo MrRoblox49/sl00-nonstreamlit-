@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manual Web App</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .container { max-width: 600px; margin: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hello World 👏</h1>
+        <p>This is my first manual app</p>
+        
+        <canvas id="myChart"></canvas>
+
+        <h3>What's your favorite movie genre</h3>
+        <input type="radio" name="genre" value="Comedy" onclick="updateGenre('Comedy')"> Comedy<br>
+        <input type="radio" name="genre" value="Drama" onclick="updateGenre('Drama')"> Drama<br>
+        <input type="radio" name="genre" value="Documentary" onclick="updateGenre('Documentary')"> Documentary<br>
+        
+        <p id="result"></p>
+    </div>
+
+    <script>
+        // ดึงข้อมูลกราฟจาก Backend
+        fetch('/api/data')
+            .then(res => res.json())
+            .then(data => {
+                const ctx = document.getElementById('myChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            label: 'Mean Body Mass (g)',
+                            data: Object.values(data),
+                            backgroundColor: 'skyblue'
+                        }]
+                    }
+                });
+            });
+
+        // จัดการ logic ของปุ่มวิทยุ
+        function updateGenre(val) {
+            let msg = val === 'Comedy' ? 'You selected comedy.' : 
+                      val === 'Drama' ? 'You selected drama.' : "Wow! You like documentary.";
+            document.getElementById('result').innerText = msg;
+        }
+    </script>
+</body>
+</html>
